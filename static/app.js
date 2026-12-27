@@ -163,7 +163,6 @@ function renderDashboard() {
   }
   renderChart(projection);
   renderUpcoming();
-  renderDaily(projection);
 }
 
 function renderChart(projection) {
@@ -321,63 +320,6 @@ function renderUpcoming() {
       button.disabled = false;
     }
   }));
-}
-
-function renderDaily(projection) {
-  const tbody = $("#daily-rows");
-  if (!projection.configured) {
-    tbody.innerHTML = '<tr><td colspan="4" class="table-empty">Set your current balance to see daily projected balances.</td></tr>';
-    return;
-  }
-  const eventDates = new Map();
-  projection.events.forEach((event) => {
-    const dayEvents = eventDates.get(event.date) || [];
-    dayEvents.push(event);
-    eventDates.set(event.date, dayEvents);
-  });
-  tbody.innerHTML = projection.days.slice(0, 31).map((item) => {
-    const isLow = item.balance < projection.threshold;
-    const activity = eventDates.get(item.date) || [];
-    const change = item.change === 0 ? "—" : `${item.change > 0 ? "+" : "−"}${money(Math.abs(item.change))}`;
-    return `<tr class="${isLow ? "low-row" : ""}">
-      <td>${escapeHtml(formatDate(item.date, { weekday: "short", month: "short", day: "numeric" }))}</td>
-      <td>${activity.length ? `<button class="activity-count" type="button" data-activity-date="${escapeHtml(item.date)}" aria-label="View ${activity.length} scheduled ${activity.length === 1 ? "item" : "items"} on ${escapeHtml(formatDate(item.date))}">${activity.length} ${activity.length === 1 ? "item" : "items"}</button>` : "—"}</td>
-      <td class="${item.change > 0 ? "positive" : item.change < 0 ? "negative" : ""}">${escapeHtml(change)}</td>
-      <td class="balance-cell">${escapeHtml(money(item.balance))}${isLow ? '<span class="low-tag">Below minimum</span>' : ""}</td>
-    </tr>`;
-  }).join("");
-  $$("[data-activity-date]", tbody).forEach((button) => button.addEventListener("click", () => {
-    openDayActivityDialog(button.dataset.activityDate, eventDates.get(button.dataset.activityDate));
-  }));
-}
-
-function openDayActivityDialog(day, events) {
-  $("#day-activity-title").textContent = `Activity on ${formatDate(day)}`;
-  $("#day-activity-copy").textContent = `${events.length} scheduled ${events.length === 1 ? "item" : "items"} on this date.`;
-  $("#day-activity-list").innerHTML = events.map((event) => {
-    const status = event.status === "forecast"
-      ? `Forecast${event.amount_variable ? " · variable amount" : " · recurring"}`
-      : event.status === "planned" ? "Planned" : "Actual";
-    const amount = event.amount_variable && event.status === "forecast" && event.amount === 0
-      ? "Amount not set"
-      : `${event.amount >= 0 ? "+" : "−"}${money(Math.abs(event.amount))}`;
-    const action = event.status === "actual"
-      ? event.type === "transaction"
-        ? `<button class="mini-action record-event" data-event="${escapeHtml(JSON.stringify(event))}" type="button">Edit actual</button>`
-        : '<span class="status-pill actual">Actual</span>'
-      : `<button class="mini-action record-event" data-event="${escapeHtml(JSON.stringify(event))}" type="button">${event.status === "forecast" && event.amount_variable ? "Set statement amount" : "Record actual"}</button>`;
-    return `<div class="day-event">
-      <span class="day-event-description"><strong>${escapeHtml(event.description)}</strong><small>${escapeHtml(status)}</small></span>
-      <strong class="day-event-amount">${escapeHtml(amount)}</strong>
-      <span class="day-event-action">${action}</span>
-    </div>`;
-  }).join("");
-  $$(".record-event", $("#day-activity-list")).forEach((button) => button.addEventListener("click", () => {
-    const event = JSON.parse(button.dataset.event);
-    $("#day-activity-dialog").close();
-    openActualDialog(event);
-  }));
-  $("#day-activity-dialog").showModal();
 }
 
 function renderSchedule() {
@@ -730,12 +672,8 @@ $("#actual-form").addEventListener("submit", async (event) => {
 });
 
 $$("[data-close-dialog]").forEach((button) => button.addEventListener("click", () => $("#actual-dialog").close()));
-$$("[data-close-day-dialog]").forEach((button) => button.addEventListener("click", () => $("#day-activity-dialog").close()));
 $("#actual-dialog").addEventListener("click", (event) => {
   if (event.target === $("#actual-dialog")) $("#actual-dialog").close();
-});
-$("#day-activity-dialog").addEventListener("click", (event) => {
-  if (event.target === $("#day-activity-dialog")) $("#day-activity-dialog").close();
 });
 $("#load-more").addEventListener("click", () => loadHistory().catch((error) => showError(error.message)));
 
