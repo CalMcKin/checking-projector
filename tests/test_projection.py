@@ -113,6 +113,52 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(events[0]["amount"], -425)
         self.assertEqual(events[0]["status"], "actual")
 
+    def test_actual_transaction_can_be_corrected_but_not_reverted_to_planned(self):
+        self.add_snapshot(date(2025, 1, 1), 2000)
+        with app.connect_db() as db:
+            cursor = db.execute(
+                """INSERT INTO transactions(user_id, transaction_date, description, amount, status,
+                                             created_at, updated_at)
+                   VALUES (1, '2025-01-05', 'Card payment', -425, 'actual',
+                           '2025-01-05T00:00:00+00:00', '2025-01-05T00:00:00+00:00')"""
+            )
+            transaction_id = cursor.lastrowid
+            handler = HandlerResponse()
+            app.Handler.update_transaction(
+                handler,
+                db,
+                {"id": 1},
+                transaction_id,
+                {
+                    "date": "2025-01-06",
+                    "description": "Corrected card payment",
+                    "amount": -452,
+                    "status": "actual",
+                },
+            )
+            corrected = db.execute(
+                "SELECT transaction_date, description, amount, status FROM transactions WHERE id = ?",
+                (transaction_id,),
+            ).fetchone()
+            result = app.build_projection(db, 1, days=10)
+
+            with self.assertRaises(app.ApiError):
+                app.Handler.update_transaction(
+                    handler,
+                    db,
+                    {"id": 1},
+                    transaction_id,
+                    {"status": "planned"},
+                )
+
+        self.assertEqual(handler.response[0], 200)
+        self.assertEqual(
+            tuple(corrected),
+            ("2025-01-06", "Corrected card payment", -452, "actual"),
+        )
+        balances = {item["date"]: item["balance"] for item in result["days"]}
+        self.assertEqual(balances["2025-01-06"], 1548)
+
     def test_planned_override_replaces_one_variable_recurring_occurrence(self):
         self.add_snapshot(date(2025, 1, 1), 2000)
         recurring_id = self.add_recurring(

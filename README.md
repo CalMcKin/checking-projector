@@ -10,6 +10,7 @@ A checking-account calculator that projects your future daily balances from your
 - Edit, pause, resume, and delete recurring schedules, and choose an emoji icon for each item using your device’s emoji keyboard. Deleting a schedule stops future projections, voids its pending overrides, and preserves posted transactions in history.
 - Mark a recurring item as variable-amount when each occurrence changes. Add each card once with its typical amount; when a statement arrives, open that date’s projected activity and enter the known amount. It replaces only that occurrence, without creating a new one-time item.
 - Add one-off planned or actual income/expenses. Mark a planned expense actual when it posts.
+- Edit a posted actual transaction from Upcoming activity or History to correct a mistyped amount.
 - Save a known future recurring amount as planned, then mark it actual when it posts. Other occurrences in the schedule remain unchanged.
 - See daily projected balances for 90 days, 180 days, or 12 months, with labeled chart axes and a date/balance hover readout. Upcoming activity lists all items through the same date next month. The default warning threshold is $1,000 and can be changed per account.
 - Browse saved balance checks and transactions, including canceled planned entries, or export the complete history as CSV.

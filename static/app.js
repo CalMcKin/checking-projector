@@ -281,7 +281,9 @@ function renderUpcoming() {
     const icon = event.emoji || (positive ? "↗" : "↘");
     const amountNeeded = event.status === "forecast" && event.amount_variable;
     const button = event.status === "actual"
-      ? '<span class="status-pill actual">Actual</span>'
+      ? event.type === "transaction"
+        ? `<button class="mini-action record-event" data-event="${escapeHtml(JSON.stringify(event))}" type="button">Edit actual</button>`
+        : '<span class="status-pill actual">Actual</span>'
       : `<span class="upcoming-actions"><button class="mini-action record-event" data-event="${escapeHtml(JSON.stringify(event))}" type="button">${event.status === "forecast" && event.amount_variable ? "Set amount" : "Record actual"}</button>${event.status === "planned" && event.type === "transaction" ? `<button class="mini-action cancel-event" data-id="${event.id}" type="button">Cancel</button>` : ""}</span>`;
     return `<div class="activity-row">
       <span class="activity-date">${escapeHtml(formatDate(event.date, { month: "short", day: "numeric" }))}</span>
@@ -356,7 +358,9 @@ function openDayActivityDialog(day, events) {
       ? "Amount not set"
       : `${event.amount >= 0 ? "+" : "−"}${money(Math.abs(event.amount))}`;
     const action = event.status === "actual"
-      ? '<span class="status-pill actual">Actual</span>'
+      ? event.type === "transaction"
+        ? `<button class="mini-action record-event" data-event="${escapeHtml(JSON.stringify(event))}" type="button">Edit actual</button>`
+        : '<span class="status-pill actual">Actual</span>'
       : `<button class="mini-action record-event" data-event="${escapeHtml(JSON.stringify(event))}" type="button">${event.status === "forecast" && event.amount_variable ? "Set statement amount" : "Record actual"}</button>`;
     return `<div class="day-event">
       <span class="day-event-description"><strong>${escapeHtml(event.description)}</strong><small>${escapeHtml(status)}</small></span>
@@ -454,11 +458,25 @@ async function loadHistory(reset = false) {
     const amount = item.amount >= 0 ? `+${money(item.amount)}` : `−${money(Math.abs(item.amount))}`;
     const displayAmount = item.kind === "balance" ? money(item.amount) : amount;
     const status = item.status === "void" ? "Voided" : item.status === "planned" ? "Planned" : "Saved";
+    const event = {
+      type: "transaction",
+      status: item.status,
+      id: item.id,
+      date: item.date,
+      description: item.description,
+      amount: item.amount,
+    };
+    const editButton = item.kind === "transaction" && item.status === "actual"
+      ? `<button class="mini-action record-event" data-event="${escapeHtml(JSON.stringify(event))}" type="button">Edit</button>`
+      : "";
     row.innerHTML = `<td>${escapeHtml(formatDate(item.date))}</td>
       <td>${item.kind === "balance" ? "Balance check" : "Transaction"}</td>
       <td>${escapeHtml(item.description)}</td>
       <td class="${item.kind === "transaction" ? (item.amount >= 0 ? "positive" : "negative") : "balance-cell"}">${escapeHtml(displayAmount)}</td>
-      <td><span class="status-pill ${escapeHtml(item.status)}">${escapeHtml(status)}</span></td>`;
+      <td><span class="status-pill ${escapeHtml(item.status)}">${escapeHtml(status)}</span></td>
+      <td>${editButton}</td>`;
+    const edit = row.querySelector(".record-event");
+    if (edit) edit.addEventListener("click", () => openActualDialog(JSON.parse(edit.dataset.event)));
     tbody.append(row);
   });
   $("#history-empty").classList.toggle("hidden", state.historyOffset + result.items.length > 0);
@@ -487,6 +505,7 @@ function openActualDialog(event) {
   const dialog = $("#actual-dialog");
   const form = $("#actual-form");
   const actual = event.status === "actual";
+  const editingActual = actual && event.type === "transaction";
   const futureOccurrence = event.type === "recurring" && event.date > localDate();
   form.elements.description.value = event.description;
   form.elements.amount.value = Math.abs(event.amount).toFixed(2);
@@ -495,17 +514,23 @@ function openActualDialog(event) {
   form.elements.transaction_id.value = event.type === "transaction" ? event.id : "";
   form.elements.recurrence_id.value = event.type === "recurring" ? event.recurrence_id : "";
   form.elements.recurrence_date.value = event.type === "recurring" ? event.date : "";
-  $("#actual-dialog-title").textContent = futureOccurrence && event.amount_variable
-    ? "Set statement amount"
-    : "Record actual amount";
-  $("#actual-dialog-copy").textContent = futureOccurrence
-    ? `Enter the known amount for ${formatDate(event.date)}. It replaces only this scheduled occurrence and stays planned until you record it as posted.`
-    : actual
-      ? "Enter the amount that actually posted."
-      : `Estimated ${money(Math.abs(event.amount))} on ${formatDate(event.date)}. Enter the amount that actually posted.`;
-  form.querySelector('button[type="submit"]').textContent = futureOccurrence
-    ? "Save scheduled amount"
-    : "Save actual transaction";
+  $("#actual-dialog-title").textContent = editingActual
+    ? "Edit actual transaction"
+    : futureOccurrence && event.amount_variable
+      ? "Set statement amount"
+      : "Record actual amount";
+  $("#actual-dialog-copy").textContent = editingActual
+    ? "Correct the details or amount. The updated transaction will be used in your history and forecast."
+    : futureOccurrence
+      ? `Enter the known amount for ${formatDate(event.date)}. It replaces only this scheduled occurrence and stays planned until you record it as posted.`
+      : actual
+        ? "Enter the amount that actually posted."
+        : `Estimated ${money(Math.abs(event.amount))} on ${formatDate(event.date)}. Enter the amount that actually posted.`;
+  form.querySelector('button[type="submit"]').textContent = editingActual
+    ? "Save changes"
+    : futureOccurrence
+      ? "Save scheduled amount"
+      : "Save actual transaction";
   $("#actual-error").textContent = "";
   dialog.showModal();
 }
@@ -562,7 +587,6 @@ $("#snapshot-form").addEventListener("submit", async (event) => {
       body: JSON.stringify({
         balance: data.get("balance"),
         date: data.get("date"),
-        note: data.get("note"),
       }),
     });
     form.reset();

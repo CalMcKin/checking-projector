@@ -48,6 +48,7 @@ Keep one replica: SQLite is stored on a `ReadWriteOnce` volume and is not shared
 - Users' schedules and records are isolated by account.
 - Recurring schedules can have an optional inclusive end date; recurring forecasts and planned occurrence overrides stop after it.
 - Updating the actual balance re-anchors the forecast but retains prior history.
+- Posted actual transactions can be corrected from Upcoming activity or History; their status remains actual.
 - A known statement amount overrides only its matching recurring occurrence.
 - Recurring schedule deletion stops future projections while preserving posted history.
 - Workbook data is not preloaded; users enter their starting balance and schedules themselves.

@@ -7,7 +7,7 @@
   <title>Checking Projector</title>
   <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
-  <script src="/app.js" defer></script>
+  <script src="/app.js?v=2" defer></script>
 </head>
 <body>
   <main id="auth-screen" class="auth-screen">
@@ -115,10 +115,7 @@
               <label>Checking balance
                 <span class="input-money"><span>$</span><input id="snapshot-balance" name="balance" type="number" step="0.01" required placeholder="0.00"></span>
               </label>
-              <div class="field-row">
-                <label>As of date<input name="date" type="date" required></label>
-                <label>Note <span class="optional">optional</span><input name="note" maxlength="240" placeholder="e.g. checked online"></label>
-              </div>
+              <label>As of date<input name="date" type="date" required></label>
               <button class="button primary" type="submit">Save current balance</button>
             </form>
           </article>
@@ -218,7 +215,7 @@
       <section id="view-history" class="view-section hidden">
         <div class="section-intro history-intro"><div><span class="eyebrow">Your account record</span><h2>History</h2><p>Saved balance checks and every transaction, including statement amounts and voided planned entries.</p></div><a class="button secondary" href="/api/export">↓ Export CSV</a></div>
         <article class="panel history-panel">
-          <div class="table-scroll"><table><thead><tr><th>Date</th><th>Record</th><th>Details</th><th>Amount</th><th>Status</th></tr></thead><tbody id="history-rows"></tbody></table></div>
+          <div class="table-scroll"><table><thead><tr><th>Date</th><th>Record</th><th>Details</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody id="history-rows"></tbody></table></div>
           <div id="history-empty" class="empty-state hidden"><span>◷</span><strong>No history yet</strong><p>Your saved balance checks and activity will appear here.</p></div>
           <div class="load-more-wrap"><button id="load-more" class="button secondary hidden" type="button">Load more</button></div>
         </article>

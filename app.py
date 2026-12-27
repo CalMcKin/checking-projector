@@ -803,8 +803,8 @@ class Handler(BaseHTTPRequestHandler):
             body.get("description", row["description"]), "Description", 120
         )
         amount = parse_money(body.get("amount", row["amount"]))
-        if row["status"] == "actual" and status != "void":
-            raise ApiError(409, "Actual transactions are retained as entered; add a correcting transaction instead.")
+        if row["status"] == "actual" and status == "planned":
+            raise ApiError(409, "An actual transaction cannot be changed back to planned.")
         db.execute(
             """UPDATE transactions SET transaction_date = ?, description = ?, amount = ?,
                status = ?, updated_at = ? WHERE id = ? AND user_id = ?""",
