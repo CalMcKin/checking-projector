@@ -150,24 +150,25 @@
             <div class="panel-heading"><div><span class="eyebrow">Build your baseline</span><h2 id="recurring-form-title">Add a recurring item</h2></div></div>
             <form id="recurring-form" class="form-stack">
               <input name="recurring_id" type="hidden">
-              <label>Name<input name="description" required maxlength="120" placeholder="Paycheck, rent, card payment…"></label>
+              <div class="field-row">
+                <label>Name<input name="description" required maxlength="120" placeholder="Paycheck, rent, card payment…"></label>
+                <label><span>Emoji icon <span class="optional">(optional)</span></span>
+                  <input name="emoji" type="text" inputmode="text" autocomplete="off" maxlength="40" placeholder="e.g. 💳">
+                  <span class="optional">Use your phone’s emoji keyboard or paste an emoji.</span>
+                </label>
+              </div>
               <div class="field-row">
                 <label><span id="recurring-amount-label">Expected amount</span>
                   <span class="input-money"><span>$</span><input name="amount" type="number" step="0.01" min="0" required placeholder="0.00"></span>
                 </label>
                 <label>Type<select name="direction"><option value="expense">Expense</option><option value="income">Income</option></select></label>
               </div>
-              <label>Emoji icon (optional)
-                <input name="emoji" type="text" inputmode="text" autocomplete="off" maxlength="40" placeholder="e.g. 💳">
-                <span class="optional">Use your phone’s emoji keyboard or paste an emoji.</span>
-              </label>
               <label class="check-field"><input name="amount_variable" type="checkbox"><span>Amount varies each occurrence</span></label>
               <div class="field-row recurring-date-row">
                 <label>Repeats<select name="frequency"><option value="weekly">Every week</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Every month</option></select></label>
                 <label>First occurrence<input name="anchor_date" type="date" required></label>
-                <label>End date <span class="optional">optional</span>
+                <label><span>End date <span class="optional">(optional)</span></span>
                   <input name="end_date" type="date">
-                  <span class="optional">Last occurrence date (inclusive). Leave blank to repeat indefinitely.</span>
                 </label>
               </div>
               <div class="recurring-form-actions">
