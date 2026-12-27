@@ -494,6 +494,7 @@ async function loadHistory(reset = false) {
 
 function showView(view) {
   state.view = view;
+  $("#app-shell").classList.toggle("activity-view", view === "activity");
   const titles = {
     dashboard: "Overview",
     schedule: "Recurring schedule",
