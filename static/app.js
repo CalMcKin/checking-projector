@@ -171,10 +171,15 @@ function renderChart(projection) {
   svg.onpointermove = null;
   svg.onpointerleave = null;
   if (!projection.configured || projection.days.length < 2) {
-    svg.innerHTML = '<text x="360" y="108" text-anchor="middle" class="chart-empty">Set your balance to see the projection</text>';
+    svg.innerHTML = `<text x="${width / 2}" y="${height / 2}" text-anchor="middle" class="chart-empty">Set your balance to see the projection</text>`;
     return;
   }
-  const width = 720, height = 250, left = 76, right = 14, top = 12, bottom = 38;
+  const width = 720, left = 76, right = 14, top = 12, bottom = 38;
+  const chartBounds = svg.getBoundingClientRect();
+  const height = chartBounds.width && chartBounds.height
+    ? Math.max(200, Math.round((width * chartBounds.height) / chartBounds.width))
+    : 250;
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
   const values = projection.days.map((item) => item.balance);
   let minimum = Math.min(...values, projection.threshold);
   let maximum = Math.max(...values, projection.threshold);
@@ -498,8 +503,13 @@ function showView(view) {
   $$(".view-section").forEach((section) => section.classList.toggle("hidden", section.id !== `view-${view}`));
   $$(".nav-item").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
   clearError();
+  if (view === "dashboard" && state.projection) renderChart(state.projection);
   if (view === "history") loadHistory(true).catch((error) => showError(error.message));
 }
+
+window.addEventListener("resize", () => {
+  if (state.view === "dashboard" && state.projection) renderChart(state.projection);
+});
 
 function openActualDialog(event) {
   const dialog = $("#actual-dialog");
