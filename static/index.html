@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f5f6f3">
   <title>Checking Projector</title>
   <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css?v=9">
-  <script src="/app.js?v=5" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=11">
+  <script src="/app.js?v=7" defer></script>
 </head>
 <body>
   <main id="auth-screen" class="auth-screen">
@@ -128,9 +128,9 @@
               <label>Alert threshold
                 <span class="input-money"><span>$</span><input id="threshold-value" type="number" min="0" step="0.01" required></span>
               </label>
+              <div class="threshold-help"><span>!</span> Warnings are shown on this overview and in the projection.</div>
               <button class="button primary" type="submit">Save</button>
             </form>
-            <div class="threshold-help"><span>!</span> Warnings are shown on this overview and in the projection.</div>
           </article>
         </div>
         <div class="activity-grid">
@@ -141,7 +141,7 @@
         </div>
         <article class="panel daily-panel">
           <div class="panel-heading"><div><span class="eyebrow">Day by day</span><h2>Projected balances</h2></div><span class="table-note">Based on your saved schedule and activity</span></div>
-          <div class="table-scroll"><table><thead><tr><th>Date</th><th>Activity</th><th>Net change</th><th>Projected balance</th><th></th></tr></thead><tbody id="daily-rows"></tbody></table></div>
+          <div class="table-scroll"><table><thead><tr><th>Date</th><th>Activity</th><th>Net change</th><th>Projected balance</th></tr></thead><tbody id="daily-rows"></tbody></table></div>
         </article>
       </section>
 

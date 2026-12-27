@@ -286,17 +286,21 @@ function renderUpcoming() {
     const icon = event.emoji || (positive ? "↗" : "↘");
     const recurringIcon = event.type === "recurring" || event.recurrence_id ? " recurring-mark" : "";
     const amountNeeded = event.status === "forecast" && event.amount_variable;
-    const button = event.status === "actual"
+    const recordAction = event.status === "actual"
       ? event.type === "transaction"
         ? `<button class="mini-action record-event" data-event="${escapeHtml(JSON.stringify(event))}" type="button">Edit actual</button>`
         : '<span class="status-pill actual">Actual</span>'
-      : `<span class="upcoming-actions"><button class="mini-action record-event" data-event="${escapeHtml(JSON.stringify(event))}" type="button">${event.status === "forecast" && event.amount_variable ? "Set amount" : "Record actual"}</button>${event.status === "planned" && event.type === "transaction" ? `<button class="mini-action cancel-event" data-id="${event.id}" type="button">Cancel</button>` : ""}</span>`;
+      : `<button class="mini-action record-event" data-event="${escapeHtml(JSON.stringify(event))}" type="button">${event.status === "forecast" && event.amount_variable ? "Set amount" : "Record actual"}</button>`;
+    const cancelAction = event.status === "planned" && event.type === "transaction"
+      ? `<button class="mini-action cancel-event" data-id="${event.id}" type="button">Cancel</button>`
+      : "";
     return `<div class="activity-row">
       <span class="activity-date">${escapeHtml(formatDate(event.date, { month: "short", day: "numeric" }))}</span>
       <span class="activity-mark ${positive ? "income-mark" : "expense-mark"}${recurringIcon}">${escapeHtml(icon)}</span>
       <span class="activity-description"><strong>${escapeHtml(event.description)}</strong><small>${escapeHtml(status)}${event.type === "recurring" ? " · recurring" : ""}</small>${amountNeeded ? '<span class="amount-needed">Amount needed</span>' : ""}</span>
       <strong class="activity-amount ${positive ? "positive" : "negative"}">${event.amount_variable && event.amount === 0 && event.status === "forecast" ? "Amount not set" : `${positive ? "+" : "−"}${escapeHtml(money(Math.abs(event.amount)))}`}</strong>
-      <span class="activity-action">${button}</span>
+      <span class="activity-action activity-record">${recordAction}</span>
+      <span class="activity-action activity-cancel">${cancelAction}</span>
     </div>`;
   }).join("");
   $$(".record-event", container).forEach((button) => button.addEventListener("click", () => {
@@ -322,7 +326,7 @@ function renderUpcoming() {
 function renderDaily(projection) {
   const tbody = $("#daily-rows");
   if (!projection.configured) {
-    tbody.innerHTML = '<tr><td colspan="5" class="table-empty">Set your current balance to see daily projected balances.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" class="table-empty">Set your current balance to see daily projected balances.</td></tr>';
     return;
   }
   const eventDates = new Map();
@@ -340,16 +344,10 @@ function renderDaily(projection) {
       <td>${activity.length ? `<button class="activity-count" type="button" data-activity-date="${escapeHtml(item.date)}" aria-label="View ${activity.length} scheduled ${activity.length === 1 ? "item" : "items"} on ${escapeHtml(formatDate(item.date))}">${activity.length} ${activity.length === 1 ? "item" : "items"}</button>` : "—"}</td>
       <td class="${item.change > 0 ? "positive" : item.change < 0 ? "negative" : ""}">${escapeHtml(change)}</td>
       <td class="balance-cell">${escapeHtml(money(item.balance))}${isLow ? '<span class="low-tag">Below minimum</span>' : ""}</td>
-      <td>${item.date > localDate() ? '<button class="table-add" type="button" data-add-date="' + escapeHtml(item.date) + '" aria-label="Add activity for this date">＋</button>' : ""}</td>
     </tr>`;
   }).join("");
   $$("[data-activity-date]", tbody).forEach((button) => button.addEventListener("click", () => {
     openDayActivityDialog(button.dataset.activityDate, eventDates.get(button.dataset.activityDate));
-  }));
-  $$("[data-add-date]", tbody).forEach((button) => button.addEventListener("click", () => {
-    showView("activity");
-    $("#transaction-form").elements.date.value = button.dataset.addDate;
-    $("#transaction-form").elements.description.focus();
   }));
 }
 
