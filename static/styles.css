@@ -113,7 +113,9 @@ input[type="date"] { min-height: 43px; }
 .metric-top { display: flex; align-items: center; justify-content: space-between; color: #77827a; font-size: 13px; font-weight: 600; }
 .metric-value { display: block; margin: 9px 0 4px; font: 700 25px/1.15 "Segoe UI", sans-serif; letter-spacing: -.8px; }
 .metric-caption { color: #858f88; font-size: 12px; }
-.dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, .9fr); gap: 15px; margin-bottom: 15px; align-items: stretch; }
+.dashboard-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 15px; margin-bottom: 15px; align-items: stretch; }
+.balance-controls-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin-bottom: 15px; align-items: stretch; }
+.activity-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 15px; margin-bottom: 15px; align-items: stretch; }
 .panel { padding: 18px 19px; }
 .forecast-panel { display: flex; flex-direction: column; }
 .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
@@ -147,7 +149,6 @@ input[type="date"] { min-height: 43px; }
 .recurring-date-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .optional { color: #858f88; font-size: 11px; font-weight: 400; }
 .snapshot-panel .form-stack { gap: 12px; }
-.lower-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, .9fr); gap: 15px; margin-bottom: 15px; align-items: stretch; }
 .upcoming-panel, .threshold-panel { min-height: 206px; }
 .upcoming-panel .panel-heading { margin-bottom: 13px; }
 .activity-list { display: flex; flex-direction: column; }
@@ -254,7 +255,7 @@ tbody tr:last-child td { border-bottom: 0; }
 @media (max-width: 1120px) {
   .sidebar { width: 210px; }
   .main-content { width: calc(100% - 210px); margin-left: 210px; padding-right: 25px; padding-left: 25px; }
-  .dashboard-grid, .lower-grid { grid-template-columns: minmax(0, 1.3fr) minmax(260px, .9fr); gap: 11px; }
+  .balance-controls-grid { gap: 11px; }
   .panel { padding-right: 15px; padding-left: 15px; }
   .activity-row { grid-template-columns: 44px 25px minmax(80px, 1fr) auto; gap: 7px; }
   .activity-action { grid-column: 3 / 5; justify-self: end; margin-top: -5px; }
@@ -272,7 +273,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .sidebar-brand > span:last-child, .user-label, .user-row .icon-button { display: none; }
   .user-row { justify-content: center; padding-top: 12px; }
   .main-content { width: calc(100% - 66px); margin-left: 66px; padding: 24px 19px; }
-  .dashboard-grid, .lower-grid { grid-template-columns: 1fr; }
+  .dashboard-grid, .balance-controls-grid { grid-template-columns: 1fr; }
   .snapshot-panel { order: -1; }
   .schedule-layout, .activity-layout { grid-template-columns: 1fr; }
 }

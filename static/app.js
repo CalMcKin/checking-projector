@@ -295,7 +295,7 @@ function renderUpcoming() {
       <span class="activity-date">${escapeHtml(formatDate(event.date, { month: "short", day: "numeric" }))}</span>
       <span class="activity-mark ${positive ? "income-mark" : "expense-mark"}${recurringIcon}">${escapeHtml(icon)}</span>
       <span class="activity-description"><strong>${escapeHtml(event.description)}</strong><small>${escapeHtml(status)}${event.type === "recurring" ? " · recurring" : ""}</small>${amountNeeded ? '<span class="amount-needed">Amount needed</span>' : ""}</span>
-      <strong class="activity-amount ${positive ? "positive" : ""}">${event.amount_variable && event.amount === 0 && event.status === "forecast" ? "Amount not set" : `${positive ? "+" : "−"}${escapeHtml(money(Math.abs(event.amount)))}`}</strong>
+      <strong class="activity-amount ${positive ? "positive" : "negative"}">${event.amount_variable && event.amount === 0 && event.status === "forecast" ? "Amount not set" : `${positive ? "+" : "−"}${escapeHtml(money(Math.abs(event.amount)))}`}</strong>
       <span class="activity-action">${button}</span>
     </div>`;
   }).join("");
