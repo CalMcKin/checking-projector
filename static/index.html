@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f3">
+  <title>Checking Projector</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main id="auth-screen" class="auth-screen">
+    <section class="auth-card">
+      <a class="brand" href="/" aria-label="Checking Projector home">
+        <span class="brand-mark">C</span>
+        <span>checking<span class="brand-light">projector</span></span>
+      </a>
+      <p class="eyebrow">A clearer view of what’s ahead</p>
+      <h1 id="auth-title">Welcome back</h1>
+      <p id="auth-description" class="muted">Sign in to see your checking balance forecast.</p>
+      <form id="auth-form" class="form-stack">
+        <label id="name-field" class="hidden">Your name
+          <input name="name" autocomplete="name" maxlength="80">
+        </label>
+        <label>Email address
+          <input name="email" type="email" autocomplete="email" required maxlength="254">
+        </label>
+        <label>Password
+          <input name="password" type="password" autocomplete="current-password" required minlength="12">
+        </label>
+        <button id="auth-submit" class="button primary" type="submit">Sign in</button>
+        <p id="auth-error" class="error-message" role="alert"></p>
+      </form>
+      <p class="auth-switch"><span id="auth-switch-copy">New here?</span>
+        <button id="auth-switch" class="text-button" type="button">Create an account</button>
+      </p>
+    </section>
+    <aside class="auth-aside">
+      <div class="aside-orbit orbit-one"></div><div class="aside-orbit orbit-two"></div>
+      <div class="aside-content">
+        <span class="eyebrow">Plan with confidence</span>
+        <h2>Know your balance before the bills land.</h2>
+        <p>Bring paydays, recurring bills, and real-world surprises together in one daily forecast.</p>
+        <div class="aside-note"><span class="note-dot"></span> Your financial data stays in your own account.</div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <a class="brand sidebar-brand" href="#">
+        <span class="brand-mark">C</span>
+        <span>checking<span class="brand-light">projector</span></span>
+      </a>
+      <p class="nav-label">Workspace</p>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="dashboard"><span class="nav-icon">◫</span>Overview</button>
+        <button class="nav-item" data-view="schedule"><span class="nav-icon">↻</span>Recurring schedule</button>
+        <button class="nav-item" data-view="activity"><span class="nav-icon">＋</span>One-time activity</button>
+        <button class="nav-item" data-view="history"><span class="nav-icon">◷</span>History</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="user-row">
+          <span id="user-initial" class="avatar">U</span>
+          <span class="user-label"><strong id="user-name">Your account</strong><small id="user-email"></small></span>
+          <button id="logout-button" class="icon-button" type="button" aria-label="Sign out" title="Sign out">↗</button>
+        </div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <header id="topbar" class="topbar">
+        <div><p class="eyebrow" id="today-label"></p><h1 id="page-title">Overview</h1></div>
+      </header>
+      <div id="app-error" class="app-error hidden" role="alert"></div>
+
+      <section id="view-dashboard" class="view-section">
+        <div id="setup-banner" class="setup-banner hidden">
+          <div class="setup-symbol">↗</div>
+          <div><strong>Start with your current checking balance</strong><p>Enter today’s real balance to anchor your first forecast. You can update it any time.</p></div>
+          <button class="button dark" data-focus="snapshot-balance" type="button">Set balance</button>
+        </div>
+        <div id="low-warning" class="warning-banner hidden" role="status">
+          <span class="warning-icon">!</span><div><strong id="warning-title"></strong><p id="warning-copy"></p></div>
+        </div>
+        <div class="metric-grid">
+          <article class="metric-card balance-card">
+            <div class="metric-top"><span>Current balance</span><span class="metric-icon">＄</span></div>
+            <strong id="current-balance" class="metric-value">—</strong>
+            <span id="balance-asof" class="metric-caption">Set a balance to get started</span>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span>Lowest projected</span><span class="metric-icon warm">⌄</span></div>
+            <strong id="lowest-balance" class="metric-value">—</strong>
+            <span id="lowest-date" class="metric-caption">Across the next 180 days</span>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span>Next month</span><span class="metric-icon cool">↗</span></div>
+            <strong id="upcoming-count" class="metric-value">0</strong>
+            <span class="metric-caption">scheduled deposits and expenses</span>
+          </article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel forecast-panel">
+            <div class="panel-heading"><div><span class="eyebrow">Balance outlook</span><h2>Daily projection</h2></div>
+              <label class="select-wrap"><span class="sr-only">Projection range</span>
+                <select id="forecast-range"><option value="90">Next 90 days</option><option value="180" selected>Next 180 days</option><option value="365">Next 12 months</option></select>
+              </label>
+            </div>
+            <div id="chart-wrap" class="chart-wrap"><svg id="balance-chart" role="img" aria-label="Projected checking account balance chart" viewBox="0 0 720 250"></svg></div>
+            <div class="chart-legend"><span class="legend-line"></span> Projected end-of-day balance <span class="legend-dash"></span> Warning threshold</div>
+          </article>
+          <article class="panel snapshot-panel">
+            <div class="panel-heading"><div><span class="eyebrow">Keep it accurate</span><h2>Update actual balance</h2></div></div>
+            <p class="panel-copy">Reconcile whenever you check your account. This resets the forecast from that date without erasing your history.</p>
+            <form id="snapshot-form" class="form-stack">
+              <label>Checking balance
+                <span class="input-money"><span>$</span><input id="snapshot-balance" name="balance" type="number" step="0.01" required placeholder="0.00"></span>
+              </label>
+              <div class="field-row">
+                <label>As of date<input name="date" type="date" required></label>
+                <label>Note <span class="optional">optional</span><input name="note" maxlength="240" placeholder="e.g. checked online"></label>
+              </div>
+              <button class="button primary" type="submit">Save current balance</button>
+            </form>
+          </article>
+        </div>
+        <div class="lower-grid">
+          <article class="panel upcoming-panel">
+            <div class="panel-heading"><div><span class="eyebrow">Coming up</span><h2>Upcoming activity</h2></div><span class="table-note">Next month</span><button class="text-button" data-view-link="schedule" type="button">Manage schedule →</button></div>
+            <div id="upcoming-list" class="activity-list"></div>
+          </article>
+          <article class="panel threshold-panel">
+            <div class="panel-heading"><div><span class="eyebrow">Your safety net</span><h2>Low-balance alert</h2></div></div>
+            <p class="panel-copy">Get a warning whenever a projected daily balance drops below this amount.</p>
+            <form id="threshold-form" class="threshold-form">
+              <label class="input-money"><span>$</span><input id="threshold-value" type="number" min="0" step="0.01" required></label>
+              <button class="button secondary" type="submit">Save</button>
+            </form>
+            <div class="threshold-help"><span>!</span> Warnings are shown on this overview and in the projection.</div>
+          </article>
+        </div>
+        <article class="panel daily-panel">
+          <div class="panel-heading"><div><span class="eyebrow">Day by day</span><h2>Projected balances</h2></div><span class="table-note">Based on your saved schedule and activity</span></div>
+          <div class="table-scroll"><table><thead><tr><th>Date</th><th>Activity</th><th>Net change</th><th>Projected balance</th><th></th></tr></thead><tbody id="daily-rows"></tbody></table></div>
+        </article>
+      </section>
+
+      <section id="view-schedule" class="view-section hidden">
+        <div class="section-intro"><div><span class="eyebrow">Income & regular expenses</span><h2>Recurring schedule</h2><p>Set the dates and expected amounts that repeat. For changing card statements, add one variable-amount schedule per card and update each occurrence when its statement is known.</p></div></div>
+        <div class="schedule-layout">
+          <article class="panel">
+            <div class="panel-heading"><div><span class="eyebrow">Build your baseline</span><h2 id="recurring-form-title">Add a recurring item</h2></div></div>
+            <form id="recurring-form" class="form-stack">
+              <input name="recurring_id" type="hidden">
+              <label>Name<input name="description" required maxlength="120" placeholder="Paycheck, rent, card payment…"></label>
+              <div class="field-row">
+                <label><span id="recurring-amount-label">Expected amount</span>
+                  <span class="input-money"><span>$</span><input name="amount" type="number" step="0.01" min="0" required placeholder="0.00"></span>
+                </label>
+                <label>Type<select name="direction"><option value="expense">Expense</option><option value="income">Income</option></select></label>
+              </div>
+              <label>Emoji icon (optional)
+                <input name="emoji" type="text" inputmode="text" autocomplete="off" maxlength="40" placeholder="e.g. 💳">
+                <span class="optional">Use your phone’s emoji keyboard or paste an emoji.</span>
+              </label>
+              <label class="check-field"><input name="amount_variable" type="checkbox"><span>Amount varies each occurrence</span></label>
+              <p class="form-hint">For statements, add the card once using its typical amount. Enter each known statement amount from that date’s projected activity; it replaces only that occurrence.</p>
+              <div class="field-row">
+                <label>Repeats<select name="frequency"><option value="weekly">Every week</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Every month</option></select></label>
+                <label>First occurrence<input name="anchor_date" type="date" required></label>
+              </div>
+              <div class="recurring-form-actions">
+                <button id="recurring-submit" class="button primary" type="submit">＋ Add to schedule</button>
+                <button id="cancel-recurring-edit" class="button secondary hidden" type="button">Cancel edit</button>
+              </div>
+            </form>
+          </article>
+          <article class="panel schedule-list-panel">
+            <div class="panel-heading"><div><span class="eyebrow">Your rules</span><h2>Scheduled items</h2></div></div>
+            <div id="schedule-list" class="schedule-list"></div>
+          </article>
+        </div>
+        <div class="info-strip"><span>↻</span><p>Recurring entries are projections, not bank transactions. A known future amount replaces only that occurrence and stays planned until you mark it posted.</p></div>
+      </section>
+
+      <section id="view-activity" class="view-section hidden">
+        <div class="section-intro"><div><span class="eyebrow">Keep the forecast current</span><h2>One-time activity</h2><p>Record an unexpected withdrawal, a deposit, or a planned purchase. Entries are kept in your history.</p></div></div>
+        <div class="activity-layout">
+          <article class="panel activity-form-panel">
+            <div class="panel-heading"><div><span class="eyebrow">Add an entry</span><h2>Income or expense</h2></div></div>
+            <form id="transaction-form" class="form-stack">
+              <label>Description<input name="description" required maxlength="120" placeholder="Unexpected car repair"></label>
+              <div class="field-row">
+                <label>Amount
+                  <span class="input-money"><span>$</span><input name="amount" type="number" min="0" step="0.01" required placeholder="0.00"></span>
+                </label>
+                <label>Type<select name="direction"><option value="expense">Expense</option><option value="income">Income</option></select></label>
+              </div>
+              <div class="field-row">
+                <label>Date<input name="date" type="date" required></label>
+                <label>Entry<select name="status"><option value="actual">Already happened</option><option value="planned">Planned</option></select></label>
+              </div>
+              <button class="button primary" type="submit">Save activity</button>
+              <p class="form-hint">Use a planned entry for an upcoming one-time expense. You can mark it actual later.</p>
+            </form>
+          </article>
+          <article class="panel how-panel">
+            <span class="how-icon">↗</span><h3>Actuals keep projections honest</h3>
+            <p>When a credit-card statement is known, enter its amount from the upcoming activity list or that date’s daily drilldown. It updates only that occurrence; mark it actual when the payment posts.</p>
+            <p>Use <strong>Update actual balance</strong> whenever you want to restart from the real checking balance. Past entries and prior balance checks remain in History.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="view-history" class="view-section hidden">
+        <div class="section-intro history-intro"><div><span class="eyebrow">Your account record</span><h2>History</h2><p>Saved balance checks and every transaction, including statement amounts and voided planned entries.</p></div><a class="button secondary" href="/api/export">↓ Export CSV</a></div>
+        <article class="panel history-panel">
+          <div class="table-scroll"><table><thead><tr><th>Date</th><th>Record</th><th>Details</th><th>Amount</th><th>Status</th></tr></thead><tbody id="history-rows"></tbody></table></div>
+          <div id="history-empty" class="empty-state hidden"><span>◷</span><strong>No history yet</strong><p>Your saved balance checks and activity will appear here.</p></div>
+          <div class="load-more-wrap"><button id="load-more" class="button secondary hidden" type="button">Load more</button></div>
+        </article>
+      </section>
+      <footer class="app-footer">Your forecast is an estimate based on the information you enter. It is not a bank balance or financial advice.</footer>
+    </main>
+  </div>
+
+  <dialog id="day-activity-dialog" class="actual-dialog day-activity-dialog" aria-labelledby="day-activity-title">
+    <div class="form-stack">
+      <div class="dialog-heading"><div><span class="eyebrow">Scheduled activity</span><h2 id="day-activity-title">Activity on this date</h2></div><button class="icon-button" type="button" data-close-day-dialog aria-label="Close">×</button></div>
+      <p id="day-activity-copy" class="panel-copy"></p>
+      <div id="day-activity-list" class="day-activity-list"></div>
+      <button class="button secondary" type="button" data-close-day-dialog>Done</button>
+    </div>
+  </dialog>
+
+  <dialog id="actual-dialog" class="actual-dialog">
+    <form id="actual-form" method="dialog" class="form-stack">
+      <div class="dialog-heading"><div><span class="eyebrow">Replace the estimate</span><h2 id="actual-dialog-title">Record actual amount</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close">×</button></div>
+      <p id="actual-dialog-copy" class="panel-copy">Enter the amount that actually posted.</p>
+      <label>Description<input name="description" required maxlength="120"></label>
+      <div class="field-row">
+        <label>Actual amount<span class="input-money"><span>$</span><input name="amount" type="number" min="0" step="0.01" required></span></label>
+        <label>Type<select name="direction"><option value="expense">Expense</option><option value="income">Income</option></select></label>
+      </div>
+      <label>Posted date<input name="date" type="date" required></label>
+      <input name="transaction_id" type="hidden">
+      <input name="recurrence_id" type="hidden">
+      <input name="recurrence_date" type="hidden">
+      <button class="button primary" type="submit">Save actual transaction</button>
+      <p id="actual-error" class="error-message" role="alert"></p>
+    </form>
+  </dialog>
+</body>
+</html>
