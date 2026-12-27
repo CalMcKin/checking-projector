@@ -284,6 +284,7 @@ function renderUpcoming() {
     const positive = event.amount >= 0;
     const status = event.status === "forecast" ? "Forecast" : event.status === "planned" ? "Planned" : "Actual";
     const icon = event.emoji || (positive ? "↗" : "↘");
+    const recurringIcon = event.type === "recurring" || event.recurrence_id ? " recurring-mark" : "";
     const amountNeeded = event.status === "forecast" && event.amount_variable;
     const button = event.status === "actual"
       ? event.type === "transaction"
@@ -292,7 +293,7 @@ function renderUpcoming() {
       : `<span class="upcoming-actions"><button class="mini-action record-event" data-event="${escapeHtml(JSON.stringify(event))}" type="button">${event.status === "forecast" && event.amount_variable ? "Set amount" : "Record actual"}</button>${event.status === "planned" && event.type === "transaction" ? `<button class="mini-action cancel-event" data-id="${event.id}" type="button">Cancel</button>` : ""}</span>`;
     return `<div class="activity-row">
       <span class="activity-date">${escapeHtml(formatDate(event.date, { month: "short", day: "numeric" }))}</span>
-      <span class="activity-mark ${positive ? "income-mark" : "expense-mark"}">${escapeHtml(icon)}</span>
+      <span class="activity-mark ${positive ? "income-mark" : "expense-mark"}${recurringIcon}">${escapeHtml(icon)}</span>
       <span class="activity-description"><strong>${escapeHtml(event.description)}</strong><small>${escapeHtml(status)}${event.type === "recurring" ? " · recurring" : ""}</small>${amountNeeded ? '<span class="amount-needed">Amount needed</span>' : ""}</span>
       <strong class="activity-amount ${positive ? "positive" : ""}">${event.amount_variable && event.amount === 0 && event.status === "forecast" ? "Amount not set" : `${positive ? "+" : "−"}${escapeHtml(money(Math.abs(event.amount)))}`}</strong>
       <span class="activity-action">${button}</span>
@@ -391,10 +392,11 @@ function renderSchedule() {
     const isIncome = rule.amount >= 0;
     const frequency = { weekly: "Weekly", biweekly: "Every 2 weeks", monthly: "Monthly" }[rule.frequency];
     const icon = rule.emoji || (isIncome ? "↗" : "↘");
+    const amountPrefix = rule.amount_variable ? "~" : isIncome ? "+" : "−";
     return `<div class="schedule-row ${rule.active ? "" : "inactive"}">
       <span class="activity-mark ${isIncome ? "income-mark" : "expense-mark"}">${escapeHtml(icon)}</span>
       <span class="schedule-description"><strong>${escapeHtml(rule.description)}</strong><small>${escapeHtml(frequency)}${rule.amount_variable ? " · amount varies" : ""} · starts ${escapeHtml(formatDate(rule.anchor_date))}${rule.end_date ? ` · ends ${escapeHtml(formatDate(rule.end_date))}` : ""}${rule.active ? "" : " · Paused"}</small></span>
-      <strong class="schedule-amount ${isIncome ? "positive" : ""}" title="${rule.amount_variable ? "Typical amount" : "Scheduled amount"}">${rule.amount_variable ? "~" : ""}${isIncome ? "+" : "−"}${escapeHtml(money(Math.abs(rule.amount)))}</strong>
+      <strong class="schedule-amount ${isIncome ? "positive" : "negative"}" title="${rule.amount_variable ? "Typical amount" : "Scheduled amount"}">${amountPrefix}${escapeHtml(money(Math.abs(rule.amount)))}</strong>
       <span class="recurring-actions">
         <button class="mini-action edit-rule" data-id="${rule.id}" type="button">Edit</button>
         <button class="mini-action pause-rule" data-id="${rule.id}" data-active="${rule.active ? "true" : "false"}" type="button">${rule.active ? "Pause" : "Resume"}</button>

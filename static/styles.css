@@ -143,6 +143,7 @@ input[type="date"] { min-height: 43px; }
 .input-money > span { position: absolute; left: 12px; z-index: 1; color: #96a099; font-size: 13px; font-weight: 500; }
 .input-money input { padding-left: 27px; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.recurring-date-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .optional { color: #858f88; font-size: 11px; font-weight: 400; }
 .snapshot-panel .form-stack { gap: 12px; }
 .lower-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, .9fr); gap: 15px; margin-bottom: 15px; align-items: stretch; }
@@ -208,6 +209,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .schedule-list { display: flex; flex-direction: column; }
 .schedule-row { display: grid; grid-template-columns: 29px minmax(90px, 1fr) auto auto; align-items: center; gap: 12px; min-height: 59px; border-top: 1px solid #eef1ee; }
 .schedule-row.inactive { opacity: .55; }
+.schedule-row .activity-mark, .activity-mark.recurring-mark { color: #66746b; background: #eef2ee; }
 .schedule-description { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
 .recurring-actions { display: flex; align-items: center; justify-self: end; gap: 5px; }
 .mini-action.delete-rule { color: #9b5a4e; border-color: #f0e1dc; background: #fffaf8; }
@@ -295,6 +297,8 @@ tbody tr:last-child td { border-bottom: 0; }
   .setup-banner strong, .warning-banner strong { font-size: 12px; }
   .setup-banner p, .warning-banner p { font-size: 11px; }
   .field-row { gap: 8px; }
+  .recurring-date-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .recurring-date-row label:last-child { grid-column: 1 / -1; }
   .activity-row { grid-template-columns: 41px 23px minmax(66px, 1fr) auto; gap: 6px; }
   .activity-row .activity-action { grid-column: 3 / 5; }
   .activity-description strong { max-width: 120px; }

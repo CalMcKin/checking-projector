@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f5f6f3">
   <title>Checking Projector</title>
   <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css">
-  <script src="/app.js?v=2" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=3">
+  <script src="/app.js?v=3" defer></script>
 </head>
 <body>
   <main id="auth-screen" class="auth-screen">
@@ -162,14 +162,14 @@
                 <span class="optional">Use your phone’s emoji keyboard or paste an emoji.</span>
               </label>
               <label class="check-field"><input name="amount_variable" type="checkbox"><span>Amount varies each occurrence</span></label>
-              <div class="field-row">
+              <div class="field-row recurring-date-row">
                 <label>Repeats<select name="frequency"><option value="weekly">Every week</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Every month</option></select></label>
                 <label>First occurrence<input name="anchor_date" type="date" required></label>
+                <label>End date <span class="optional">optional</span>
+                  <input name="end_date" type="date">
+                  <span class="optional">Last occurrence date (inclusive). Leave blank to repeat indefinitely.</span>
+                </label>
               </div>
-              <label>End date <span class="optional">optional</span>
-                <input name="end_date" type="date">
-                <span class="optional">Last occurrence date (inclusive). Leave blank to repeat indefinitely.</span>
-              </label>
               <div class="recurring-form-actions">
                 <button id="recurring-submit" class="button primary" type="submit">＋ Add to schedule</button>
                 <button id="cancel-recurring-edit" class="button secondary hidden" type="button">Cancel edit</button>
