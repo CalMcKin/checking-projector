@@ -1,6 +1,6 @@
 # Checking Projector
 
-A private, multi-account web app for projecting checking balances one day at a time. It follows the workbook’s core model—daily starting/ending balances, scheduled deposits and withdrawals, statement actuals, and a low-balance warning—while keeping saved history in a persistent database.
+A checking-account calculator that projects your future daily balances from your current balance, budget, scheduled income and bills, and unplanned expenses. Unlike a basic budget that summarizes spending, it shows when your checking balance may run short, so you can spot overspending and plan when to move money from savings before you risk an overdraft. Projections use the information you enter; the app does not connect to your bank or move money for you.
 
 ## What it does
 
@@ -14,7 +14,7 @@ A private, multi-account web app for projecting checking balances one day at a t
 - See daily projected balances for 90 days, 180 days, or 12 months, with labeled chart axes and a date/balance hover readout. Upcoming activity lists all items through the same date next month. The default warning threshold is $1,000 and can be changed per account.
 - Browse saved balance checks and transactions, including canceled planned entries, or export the complete history as CSV.
 
-An entered balance is treated as the actual end-of-day balance for its date. Transactions and recurring items on or before that date are kept in history but do not get applied again to the forecast. Forecasts begin on the next day. The workbook’s existing rows are not imported automatically; set your current balance and add the schedules you want to project. On the Overview, click an activity count in the daily balance table to see every item on that date and update an occurrence amount.
+An entered balance is treated as the actual end-of-day balance for its date. Transactions and recurring items on or before that date are kept in history but do not get applied again to the forecast. Forecasts begin on the next day. Existing financial records are not imported automatically; set your current balance and add the schedules you want to project. On the Overview, click an activity count in the daily balance table to see every item on that date and update an occurrence amount.
 
 ## Run with Docker
 
