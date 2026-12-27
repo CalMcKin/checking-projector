@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
   <rect width="48" height="48" rx="14" fill="#196b50"/>
-  <path d="M34 15.5a13.5 13.5 0 1 0 0 17" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="5"/>
-  <path d="M23 24h13" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="5"/>
+  <text x="24" y="33" text-anchor="middle" fill="#fff" font-family="Arial, sans-serif"
+        font-size="23" font-weight="700" letter-spacing="-1">CP</text>
 </svg>
