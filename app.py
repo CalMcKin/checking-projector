@@ -80,6 +80,7 @@ def initialize_database():
                 emoji TEXT NOT NULL DEFAULT '',
                 frequency TEXT NOT NULL CHECK (frequency IN ('weekly', 'biweekly', 'monthly')),
                 anchor_date TEXT NOT NULL,
+                end_date TEXT,
                 active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
                 deleted INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1)),
                 created_at TEXT NOT NULL
@@ -119,6 +120,8 @@ def initialize_database():
                 """ALTER TABLE recurring ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0
                    CHECK (deleted IN (0, 1))"""
             )
+        if "end_date" not in recurring_columns:
+            db.execute("ALTER TABLE recurring ADD COLUMN end_date TEXT")
         db.execute("DROP INDEX IF EXISTS one_actual_per_occurrence")
         db.execute(
             """CREATE UNIQUE INDEX IF NOT EXISTS one_occurrence_override
@@ -141,6 +144,12 @@ def parse_date(value, field="date"):
     if parsed.isoformat() != value:
         raise ApiError(400, f"{field} must use YYYY-MM-DD format.")
     return parsed
+
+
+def parse_optional_date(value, field="date"):
+    if value is None or value == "":
+        return None
+    return parse_date(value, field)
 
 
 def parse_money(value, field="amount"):
@@ -176,6 +185,11 @@ def add_months(anchor, month_offset):
 
 def occurrences(rule, after_date, through_date):
     anchor = date.fromisoformat(rule["anchor_date"])
+    end_date = date.fromisoformat(rule["end_date"]) if rule["end_date"] else None
+    if end_date is not None:
+        through_date = min(through_date, end_date)
+    if through_date <= after_date:
+        return
     if rule["frequency"] in ("weekly", "biweekly"):
         interval = 7 if rule["frequency"] == "weekly" else 14
         first_index = max(0, (after_date - anchor).days // interval + 1)
@@ -234,6 +248,16 @@ def build_projection(db, user_id, days=180):
     ).fetchall()
 
     by_date = {}
+    transactions = [
+        row
+        for row in transactions
+        if not (
+            row["status"] == "planned"
+            and row["recurrence_id"] in rules_by_id
+            and rules_by_id[row["recurrence_id"]]["end_date"] is not None
+            and row["recurrence_date"] > rules_by_id[row["recurrence_id"]]["end_date"]
+        )
+    ]
     overridden = {
         (row["recurrence_id"], row["recurrence_date"])
         for row in transactions
@@ -807,10 +831,13 @@ class Handler(BaseHTTPRequestHandler):
         if frequency not in ("weekly", "biweekly", "monthly"):
             raise ApiError(400, "Frequency must be weekly, biweekly, or monthly.")
         anchor = parse_date(body.get("anchor_date"), "First occurrence")
+        end_date = parse_optional_date(body.get("end_date"), "End date")
+        if end_date is not None and end_date < anchor:
+            raise ApiError(400, "End date cannot be before the first occurrence.")
         db.execute(
             """INSERT INTO recurring(user_id, description, amount, amount_variable, emoji,
-                                     frequency, anchor_date, created_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                                     frequency, anchor_date, end_date, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 session["id"],
                 description,
@@ -819,6 +846,7 @@ class Handler(BaseHTTPRequestHandler):
                 emoji,
                 frequency,
                 anchor.isoformat(),
+                end_date.isoformat() if end_date else None,
                 now_utc(),
             ),
         )
@@ -849,9 +877,13 @@ class Handler(BaseHTTPRequestHandler):
         if frequency not in ("weekly", "biweekly", "monthly"):
             raise ApiError(400, "Frequency must be weekly, biweekly, or monthly.")
         anchor = parse_date(body.get("anchor_date", row["anchor_date"]), "First occurrence")
+        end_date = parse_optional_date(body.get("end_date", row["end_date"]), "End date")
+        if end_date is not None and end_date < anchor:
+            raise ApiError(400, "End date cannot be before the first occurrence.")
         db.execute(
             """UPDATE recurring SET description = ?, amount = ?, amount_variable = ?,
-               emoji = ?, frequency = ?, anchor_date = ? WHERE id = ? AND user_id = ?""",
+               emoji = ?, frequency = ?, anchor_date = ?, end_date = ?
+               WHERE id = ? AND user_id = ?""",
             (
                 description,
                 amount,
@@ -859,6 +891,7 @@ class Handler(BaseHTTPRequestHandler):
                 emoji,
                 frequency,
                 anchor.isoformat(),
+                end_date.isoformat() if end_date else None,
                 recurring_id,
                 session["id"],
             ),

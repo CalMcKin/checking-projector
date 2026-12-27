@@ -6,7 +6,7 @@ A checking-account calculator that projects your future daily balances from your
 
 - Create separate accounts with email and password; each user sees only their own records.
 - Set or reset the real checking balance whenever you want. The latest saved balance anchors the forecast from its “as of” date; earlier history remains available.
-- Add weekly, every-other-week, or monthly deposits and expenses. The first occurrence date controls the recurring date.
+- Add weekly, every-other-week, or monthly deposits and expenses, with an optional inclusive end date for schedules that eventually stop.
 - Edit, pause, resume, and delete recurring schedules, and choose an emoji icon for each item using your device’s emoji keyboard. Deleting a schedule stops future projections, voids its pending overrides, and preserves posted transactions in history.
 - Mark a recurring item as variable-amount when each occurrence changes. Add each card once with its typical amount; when a statement arrives, open that date’s projected activity and enter the known amount. It replaces only that occurrence, without creating a new one-time item.
 - Add one-off planned or actual income/expenses. Mark a planned expense actual when it posts.

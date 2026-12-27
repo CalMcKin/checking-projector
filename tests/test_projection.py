@@ -54,12 +54,13 @@ class ProjectionTests(unittest.TestCase):
         user_id=1,
         amount_variable=False,
         emoji="",
+        end_date=None,
     ):
         with app.connect_db() as db:
             cursor = db.execute(
                 """INSERT INTO recurring(user_id, description, amount, amount_variable, emoji,
-                                          frequency, anchor_date, created_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                                          frequency, anchor_date, end_date, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     user_id,
                     name,
@@ -68,6 +69,7 @@ class ProjectionTests(unittest.TestCase):
                     emoji,
                     frequency,
                     anchor.isoformat(),
+                    end_date.isoformat() if end_date else None,
                     "2025-01-01T00:00:00+00:00",
                 ),
             )
@@ -148,6 +150,90 @@ class ProjectionTests(unittest.TestCase):
         )
         self.assertTrue(january_event["amount_variable"])
         self.assertEqual(january_event["emoji"], "💳")
+
+    def test_recurring_end_date_stops_occurrences_and_future_planned_overrides(self):
+        self.add_snapshot(date(2025, 1, 1), 2000)
+        recurring_id = self.add_recurring(
+            "Temporary bill",
+            -100,
+            "weekly",
+            date(2025, 1, 3),
+            end_date=date(2025, 1, 10),
+        )
+        with app.connect_db() as db:
+            db.execute(
+                """INSERT INTO transactions(user_id, transaction_date, description, amount, status,
+                                             recurrence_id, recurrence_date, created_at, updated_at)
+                   VALUES (1, '2025-01-17', 'Temporary bill', -100, 'planned', ?, '2025-01-17',
+                           '2025-01-01T00:00:00+00:00', '2025-01-01T00:00:00+00:00')""",
+                (recurring_id,),
+            )
+            result = app.build_projection(db, 1, days=20)
+
+        event_dates = [event["date"] for event in result["events"]]
+        balances = {item["date"]: item["balance"] for item in result["days"]}
+        self.assertEqual(event_dates, ["2025-01-03", "2025-01-10"])
+        self.assertEqual(balances["2025-01-10"], 1800)
+        self.assertEqual(balances["2025-01-17"], 1800)
+
+    def test_recurring_end_date_validation_and_clearing(self):
+        handler = HandlerResponse()
+        with app.connect_db() as db:
+            with self.assertRaises(app.ApiError):
+                app.Handler.create_recurring(
+                    handler,
+                    db,
+                    {"id": 1},
+                    {
+                        "description": "Temporary bill",
+                        "amount": -100,
+                        "frequency": "weekly",
+                        "anchor_date": "2025-01-10",
+                        "end_date": "2025-01-09",
+                    },
+                )
+
+            app.Handler.create_recurring(
+                handler,
+                db,
+                {"id": 1},
+                {
+                    "description": "Temporary bill",
+                    "amount": -100,
+                    "frequency": "weekly",
+                    "anchor_date": "2025-01-03",
+                    "end_date": "2025-01-17",
+                },
+            )
+            recurring_id = db.execute(
+                "SELECT id FROM recurring WHERE description = 'Temporary bill'"
+            ).fetchone()["id"]
+
+            with self.assertRaises(app.ApiError):
+                app.Handler.update_recurring(
+                    handler,
+                    db,
+                    {"id": 1},
+                    recurring_id,
+                    {"end_date": "2025-01-02"},
+                )
+            rule = db.execute(
+                "SELECT end_date FROM recurring WHERE id = ?", (recurring_id,)
+            ).fetchone()
+            self.assertEqual(rule["end_date"], "2025-01-17")
+
+            app.Handler.update_recurring(
+                handler,
+                db,
+                {"id": 1},
+                recurring_id,
+                {"end_date": ""},
+            )
+            rule = db.execute(
+                "SELECT end_date FROM recurring WHERE id = ?", (recurring_id,)
+            ).fetchone()
+
+        self.assertIsNone(rule["end_date"])
 
     def test_edit_recurring_updates_emoji_and_schedule_fields(self):
         recurring_id = self.add_recurring(
@@ -266,7 +352,7 @@ class ProjectionTests(unittest.TestCase):
             [("2025-01-05", "actual")],
         )
 
-    def test_initialize_adds_variable_amount_flag_to_existing_schedules(self):
+    def test_initialize_migrates_existing_schedules(self):
         with app.connect_db() as db:
             db.executescript(
                 """
@@ -297,6 +383,7 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(rule["amount_variable"], 0)
         self.assertEqual(rule["emoji"], "")
         self.assertEqual(rule["deleted"], 0)
+        self.assertIsNone(rule["end_date"])
 
     def test_new_balance_snapshot_reanchors_without_deleting_history(self):
         self.add_snapshot(date(2025, 1, 1), 5000)
@@ -342,6 +429,7 @@ class ProjectionTests(unittest.TestCase):
         rule = {
             "frequency": "monthly",
             "anchor_date": "2025-01-31",
+            "end_date": None,
         }
         dates = list(app.occurrences(rule, date(2025, 1, 31), date(2025, 4, 30)))
         self.assertEqual(

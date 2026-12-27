@@ -170,6 +170,10 @@
                 <label>Repeats<select name="frequency"><option value="weekly">Every week</option><option value="biweekly">Every 2 weeks</option><option value="monthly">Every month</option></select></label>
                 <label>First occurrence<input name="anchor_date" type="date" required></label>
               </div>
+              <label>End date <span class="optional">optional</span>
+                <input name="end_date" type="date">
+                <span class="optional">Last occurrence date (inclusive). Leave blank to repeat indefinitely.</span>
+              </label>
               <div class="recurring-form-actions">
                 <button id="recurring-submit" class="button primary" type="submit">＋ Add to schedule</button>
                 <button id="cancel-recurring-edit" class="button secondary hidden" type="button">Cancel edit</button>

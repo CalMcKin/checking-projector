@@ -86,6 +86,7 @@ function resetRecurringForm() {
   form.reset();
   form.elements.recurring_id.value = "";
   form.elements.anchor_date.value = localDate();
+  form.elements.end_date.min = form.elements.anchor_date.value;
   $("#recurring-amount-label").textContent = "Expected amount";
   $("#recurring-form-title").textContent = "Add a recurring item";
   $("#recurring-submit").textContent = "＋ Add to schedule";
@@ -383,7 +384,7 @@ function renderSchedule() {
     const icon = rule.emoji || (isIncome ? "↗" : "↘");
     return `<div class="schedule-row ${rule.active ? "" : "inactive"}">
       <span class="activity-mark ${isIncome ? "income-mark" : "expense-mark"}">${escapeHtml(icon)}</span>
-      <span class="schedule-description"><strong>${escapeHtml(rule.description)}</strong><small>${escapeHtml(frequency)}${rule.amount_variable ? " · amount varies" : ""} · starts ${escapeHtml(formatDate(rule.anchor_date))}${rule.active ? "" : " · Paused"}</small></span>
+      <span class="schedule-description"><strong>${escapeHtml(rule.description)}</strong><small>${escapeHtml(frequency)}${rule.amount_variable ? " · amount varies" : ""} · starts ${escapeHtml(formatDate(rule.anchor_date))}${rule.end_date ? ` · ends ${escapeHtml(formatDate(rule.end_date))}` : ""}${rule.active ? "" : " · Paused"}</small></span>
       <strong class="schedule-amount ${isIncome ? "positive" : ""}" title="${rule.amount_variable ? "Typical amount" : "Scheduled amount"}">${rule.amount_variable ? "~" : ""}${isIncome ? "+" : "−"}${escapeHtml(money(Math.abs(rule.amount)))}</strong>
       <span class="recurring-actions">
         <button class="mini-action edit-rule" data-id="${rule.id}" type="button">Edit</button>
@@ -432,6 +433,8 @@ function editRecurringRule(rule) {
   form.elements.amount_variable.checked = Boolean(rule.amount_variable);
   form.elements.frequency.value = rule.frequency;
   form.elements.anchor_date.value = rule.anchor_date;
+  form.elements.end_date.value = rule.end_date || "";
+  form.elements.end_date.min = rule.anchor_date;
   $("#recurring-amount-label").textContent = rule.amount_variable ? "Typical amount" : "Expected amount";
   $("#recurring-form-title").textContent = "Edit scheduled item";
   $("#recurring-submit").textContent = "Save changes";
@@ -602,6 +605,7 @@ $("#recurring-form").addEventListener("submit", async (event) => {
         amount,
         frequency: data.get("frequency"),
         anchor_date: data.get("anchor_date"),
+        end_date: data.get("end_date") || null,
         amount_variable: data.get("amount_variable") === "on",
         emoji: data.get("emoji"),
       }),
@@ -613,6 +617,9 @@ $("#recurring-form").addEventListener("submit", async (event) => {
   } finally {
     button.disabled = false;
   }
+});
+$("#recurring-form").elements.anchor_date.addEventListener("change", (event) => {
+  $("#recurring-form").elements.end_date.min = event.currentTarget.value;
 });
 $("#recurring-form").elements.amount_variable.addEventListener("change", (event) => {
   $("#recurring-amount-label").textContent = event.currentTarget.checked ? "Typical amount" : "Expected amount";
