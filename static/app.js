@@ -218,7 +218,7 @@ function renderChart(projection) {
     <g class="chart-hover hidden" role="tooltip">
       <line class="chart-hover-line"/>
       <circle class="chart-hover-point" r="4"/>
-      <rect class="chart-tooltip" width="213" height="63" rx="6"/>
+      <rect class="chart-tooltip" width="142" height="42" rx="5"/>
       <text class="chart-tooltip-text"><tspan class="chart-tooltip-date"/><tspan class="chart-tooltip-balance"/></text>
     </g>`;
   const hover = svg.querySelector(".chart-hover");
@@ -239,8 +239,8 @@ function renderChart(projection) {
     const day = projection.days[dayIndex];
     const pointX = x(dayIndex);
     const pointY = y(day.balance);
-    const tooltipWidth = 213;
-    const tooltipHeight = 63;
+    const tooltipWidth = 142;
+    const tooltipHeight = 42;
     const tooltipX = Math.max(
       left + 2,
       Math.min(
@@ -262,11 +262,11 @@ function renderChart(projection) {
     hoverPoint.setAttribute("cy", pointY);
     tooltip.setAttribute("x", tooltipX);
     tooltip.setAttribute("y", tooltipY);
-    tooltipDate.setAttribute("x", tooltipX + 12);
-    tooltipDate.setAttribute("y", tooltipY + 24);
+    tooltipDate.setAttribute("x", tooltipX + 8);
+    tooltipDate.setAttribute("y", tooltipY + 15);
     tooltipDate.textContent = formatDate(day.date, { month: "short", day: "numeric", year: "numeric" });
-    tooltipBalance.setAttribute("x", tooltipX + 12);
-    tooltipBalance.setAttribute("y", tooltipY + 48);
+    tooltipBalance.setAttribute("x", tooltipX + 8);
+    tooltipBalance.setAttribute("y", tooltipY + 31);
     tooltipBalance.textContent = `Balance: ${money(day.balance)}`;
     hover.classList.remove("hidden");
   };
