@@ -218,7 +218,7 @@ def recurring_actual_averages(db, user_id):
                   COUNT(*) AS actual_count
            FROM transactions AS t
            JOIN recurring AS r ON r.id = t.recurrence_id AND r.user_id = t.user_id
-           WHERE t.user_id = ? AND t.status = 'actual'
+           WHERE t.user_id = ? AND r.amount_variable = 1 AND t.status = 'actual'
              AND t.transaction_date <= ?
            GROUP BY t.recurrence_id""",
         (user_id, date.today().isoformat()),

@@ -9,7 +9,7 @@ A checking-account calculator that projects your future daily balances from your
 - Add weekly, every-other-week, or monthly deposits and expenses, with an optional inclusive end date for schedules that eventually stop.
 - Edit, pause, resume, and delete recurring schedules, and choose an emoji icon for each item using your device’s emoji keyboard. Deleting a schedule stops future projections, voids its pending overrides, and preserves posted transactions in history.
 - Mark a recurring item as variable-amount when each occurrence changes. Add each card once with its typical amount; when a statement arrives, open that date’s projected activity and enter the known amount. It replaces only that occurrence, without creating a new one-time item.
-- The typical amount shown for each recurring item and used for future projections becomes the average of its posted actual occurrences. Until an actual is recorded, the amount entered for the schedule is used.
+- For recurring items marked variable-amount, the typical amount shown in the schedule and used for future projections becomes the average of its posted actual occurrences. Until an actual is recorded, the amount entered for the schedule is used.
 - Add one-off planned or actual income/expenses. Mark a planned expense actual when it posts.
 - Edit a posted actual transaction from Upcoming activity or History to correct a mistyped amount.
 - Save a known future recurring amount as planned, then mark it actual when it posts. Other occurrences in the schedule remain unchanged.

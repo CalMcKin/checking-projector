@@ -123,6 +123,12 @@ class ProjectionTests(unittest.TestCase):
             today - timedelta(days=21),
             amount_variable=True,
         )
+        fixed_recurring_id = self.add_recurring(
+            "Fixed utility",
+            -200,
+            "weekly",
+            today - timedelta(days=21),
+        )
         historical_actuals = [
             (today - timedelta(days=21), -200),
             (today - timedelta(days=14), -300),
@@ -139,6 +145,19 @@ class ProjectionTests(unittest.TestCase):
                         actual_date.isoformat(),
                         amount,
                         recurring_id,
+                        actual_date.isoformat(),
+                        "2025-01-01T00:00:00+00:00",
+                        "2025-01-01T00:00:00+00:00",
+                    ),
+                )
+                db.execute(
+                    """INSERT INTO transactions(user_id, transaction_date, description, amount,
+                                                 status, recurrence_id, recurrence_date, created_at,
+                                                 updated_at)
+                       VALUES (1, ?, 'Fixed utility', -900, 'actual', ?, ?, ?, ?)""",
+                    (
+                        actual_date.isoformat(),
+                        fixed_recurring_id,
                         actual_date.isoformat(),
                         "2025-01-01T00:00:00+00:00",
                         "2025-01-01T00:00:00+00:00",
@@ -196,15 +215,37 @@ class ProjectionTests(unittest.TestCase):
                 },
             )
 
-        schedule_item = handler.response[1]["recurring"][0]
+        schedule_items = {
+            item["id"]: item for item in handler.response[1]["recurring"]
+        }
+        schedule_item = schedule_items[recurring_id]
         self.assertEqual(schedule_item["amount"], -200)
         self.assertEqual(schedule_item["typical_amount"], -300)
         self.assertEqual(schedule_item["actual_count"], 3)
-        events_by_date = {event["date"]: event for event in projection["events"]}
-        self.assertEqual(events_by_date[planned_date.isoformat()]["amount"], -500)
+        fixed_item = schedule_items[fixed_recurring_id]
+        self.assertEqual(fixed_item["typical_amount"], -200)
+        self.assertEqual(fixed_item["actual_count"], 0)
+        events_by_recurrence_and_date = {
+            (event["recurrence_id"], event["date"]): event
+            for event in projection["events"]
+        }
         self.assertEqual(
-            events_by_date[(today + timedelta(days=14)).isoformat()]["amount"],
+            events_by_recurrence_and_date[(recurring_id, planned_date.isoformat())][
+                "amount"
+            ],
+            -500,
+        )
+        self.assertEqual(
+            events_by_recurrence_and_date[
+                (recurring_id, (today + timedelta(days=14)).isoformat())
+            ]["amount"],
             -300,
+        )
+        self.assertEqual(
+            events_by_recurrence_and_date[
+                (fixed_recurring_id, (today + timedelta(days=14)).isoformat())
+            ]["amount"],
+            -200,
         )
 
     def test_actual_transaction_can_be_corrected_but_not_reverted_to_planned(self):
