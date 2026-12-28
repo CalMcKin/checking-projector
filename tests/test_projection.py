@@ -188,20 +188,6 @@ class ProjectionTests(unittest.TestCase):
                     "2025-01-01T00:00:00+00:00",
                 ),
             )
-            future_date = today + timedelta(days=365)
-            db.execute(
-                """INSERT INTO transactions(user_id, transaction_date, description, amount,
-                                             status, recurrence_id, recurrence_date, created_at,
-                                             updated_at)
-                   VALUES (1, ?, 'Card payment', -9000, 'actual', ?, ?, ?, ?)""",
-                (
-                    future_date.isoformat(),
-                    recurring_id,
-                    future_date.isoformat(),
-                    "2025-01-01T00:00:00+00:00",
-                    "2025-01-01T00:00:00+00:00",
-                ),
-            )
             projection = app.build_projection(db, 1, days=15)
             handler = HandlerResponse()
             app.Handler.get_me(
@@ -247,6 +233,41 @@ class ProjectionTests(unittest.TestCase):
             ]["amount"],
             -200,
         )
+
+    def test_future_dated_actual_updates_variable_recurring_average(self):
+        today = date.today()
+        self.add_snapshot(today, 5000)
+        actual_date = today + timedelta(days=30)
+        recurring_id = self.add_recurring(
+            "Card payment",
+            -200,
+            "weekly",
+            actual_date,
+            amount_variable=True,
+        )
+        with app.connect_db() as db:
+            db.execute(
+                """INSERT INTO transactions(user_id, transaction_date, description, amount,
+                                             status, recurrence_id, recurrence_date, created_at,
+                                             updated_at)
+                   VALUES (1, ?, 'Card payment', -450, 'actual', ?, ?, ?, ?)""",
+                (
+                    actual_date.isoformat(),
+                    recurring_id,
+                    actual_date.isoformat(),
+                    "2025-01-01T00:00:00+00:00",
+                    "2025-01-01T00:00:00+00:00",
+                ),
+            )
+            projection = app.build_projection(db, 1, days=45)
+
+        following_occurrence = today + timedelta(days=37)
+        event = next(
+            event
+            for event in projection["events"]
+            if event["date"] == following_occurrence.isoformat()
+        )
+        self.assertEqual(event["amount"], -450)
 
     def test_actual_transaction_can_be_corrected_but_not_reverted_to_planned(self):
         self.add_snapshot(date(2025, 1, 1), 2000)

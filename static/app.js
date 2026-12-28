@@ -336,7 +336,7 @@ function renderSchedule() {
     const icon = rule.emoji || (isIncome ? "↗" : "↘");
     const amountPrefix = rule.amount_variable ? "~" : isIncome ? "+" : "−";
     const amountTitle = rule.actual_count
-      ? `Average of ${rule.actual_count} historical actual${rule.actual_count === 1 ? "" : "s"}`
+      ? `Average of ${rule.actual_count} actual occurrence${rule.actual_count === 1 ? "" : "s"}`
       : rule.amount_variable ? "Typical amount" : "Scheduled amount";
     return `<div class="schedule-row ${rule.active ? "" : "inactive"}">
       <span class="activity-mark ${isIncome ? "income-mark" : "expense-mark"}">${escapeHtml(icon)}</span>
