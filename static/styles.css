@@ -154,7 +154,7 @@ input[type="date"] { min-height: 43px; }
 .activity-list { display: flex; flex-direction: column; }
 .activity-row { display: grid; grid-template-columns: 52px 28px minmax(90px, 1fr) 112px 110px 64px; align-items: center; gap: 9px; min-height: 46px; border-top: 1px solid #f0f2f0; }
 .activity-date { color: #727d75; font-size: 12px; font-weight: 600; }
-.activity-mark { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 8px; font-size: 12px; }
+.activity-mark { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 8px; font-size: 14.4px; }
 .income-mark { color: #2e8053; background: #e6f4e9; }
 .expense-mark { color: #b97043; background: #fff0e7; }
 .activity-description { display: flex; min-width: 0; flex-direction: column; gap: 3px; }

@@ -1,6 +1,6 @@
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -112,6 +112,100 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(len(events), 1)
         self.assertEqual(events[0]["amount"], -425)
         self.assertEqual(events[0]["status"], "actual")
+
+    def test_recurring_typical_amount_uses_historical_actual_average(self):
+        today = date.today()
+        self.add_snapshot(today, 5000)
+        recurring_id = self.add_recurring(
+            "Card payment",
+            -200,
+            "weekly",
+            today - timedelta(days=21),
+            amount_variable=True,
+        )
+        historical_actuals = [
+            (today - timedelta(days=21), -200),
+            (today - timedelta(days=14), -300),
+            (today - timedelta(days=7), -400),
+        ]
+        with app.connect_db() as db:
+            for actual_date, amount in historical_actuals:
+                db.execute(
+                    """INSERT INTO transactions(user_id, transaction_date, description, amount,
+                                                 status, recurrence_id, recurrence_date, created_at,
+                                                 updated_at)
+                       VALUES (1, ?, 'Card payment', ?, 'actual', ?, ?, ?, ?)""",
+                    (
+                        actual_date.isoformat(),
+                        amount,
+                        recurring_id,
+                        actual_date.isoformat(),
+                        "2025-01-01T00:00:00+00:00",
+                        "2025-01-01T00:00:00+00:00",
+                    ),
+                )
+            planned_date = today + timedelta(days=7)
+            db.execute(
+                """INSERT INTO transactions(user_id, transaction_date, description, amount,
+                                             status, recurrence_id, recurrence_date, created_at,
+                                             updated_at)
+                   VALUES (1, ?, 'Card payment', -500, 'planned', ?, ?, ?, ?)""",
+                (
+                    planned_date.isoformat(),
+                    recurring_id,
+                    planned_date.isoformat(),
+                    "2025-01-01T00:00:00+00:00",
+                    "2025-01-01T00:00:00+00:00",
+                ),
+            )
+            unlinked_date = today - timedelta(days=1)
+            db.execute(
+                """INSERT INTO transactions(user_id, transaction_date, description, amount,
+                                             status, created_at, updated_at)
+                   VALUES (1, ?, 'Unlinked card payment', -9000, 'actual', ?, ?)""",
+                (
+                    unlinked_date.isoformat(),
+                    "2025-01-01T00:00:00+00:00",
+                    "2025-01-01T00:00:00+00:00",
+                ),
+            )
+            future_date = today + timedelta(days=365)
+            db.execute(
+                """INSERT INTO transactions(user_id, transaction_date, description, amount,
+                                             status, recurrence_id, recurrence_date, created_at,
+                                             updated_at)
+                   VALUES (1, ?, 'Card payment', -9000, 'actual', ?, ?, ?, ?)""",
+                (
+                    future_date.isoformat(),
+                    recurring_id,
+                    future_date.isoformat(),
+                    "2025-01-01T00:00:00+00:00",
+                    "2025-01-01T00:00:00+00:00",
+                ),
+            )
+            projection = app.build_projection(db, 1, days=15)
+            handler = HandlerResponse()
+            app.Handler.get_me(
+                handler,
+                db,
+                {
+                    "id": 1,
+                    "email": "one@example.test",
+                    "name": "One",
+                    "csrf_token": "csrf",
+                },
+            )
+
+        schedule_item = handler.response[1]["recurring"][0]
+        self.assertEqual(schedule_item["amount"], -200)
+        self.assertEqual(schedule_item["typical_amount"], -300)
+        self.assertEqual(schedule_item["actual_count"], 3)
+        events_by_date = {event["date"]: event for event in projection["events"]}
+        self.assertEqual(events_by_date[planned_date.isoformat()]["amount"], -500)
+        self.assertEqual(
+            events_by_date[(today + timedelta(days=14)).isoformat()]["amount"],
+            -300,
+        )
 
     def test_actual_transaction_can_be_corrected_but_not_reverted_to_planned(self):
         self.add_snapshot(date(2025, 1, 1), 2000)

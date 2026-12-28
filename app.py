@@ -212,6 +212,33 @@ def occurrences(rule, after_date, through_date):
         day = add_months(anchor, month_offset)
 
 
+def recurring_actual_averages(db, user_id):
+    rows = db.execute(
+        """SELECT t.recurrence_id, ROUND(AVG(ABS(t.amount)), 2) AS average_amount,
+                  COUNT(*) AS actual_count
+           FROM transactions AS t
+           JOIN recurring AS r ON r.id = t.recurrence_id AND r.user_id = t.user_id
+           WHERE t.user_id = ? AND t.status = 'actual'
+             AND t.transaction_date <= ?
+           GROUP BY t.recurrence_id""",
+        (user_id, date.today().isoformat()),
+    ).fetchall()
+    return {
+        row["recurrence_id"]: {
+            "amount": row["average_amount"],
+            "count": row["actual_count"],
+        }
+        for row in rows
+    }
+
+
+def recurring_typical_amount(rule, actual_averages):
+    actuals = actual_averages.get(rule["id"])
+    if actuals is None:
+        return rule["amount"]
+    return actuals["amount"] if rule["amount"] >= 0 else -actuals["amount"]
+
+
 def build_projection(db, user_id, days=180):
     days = max(1, min(int(days), MAX_HORIZON_DAYS))
     snapshot = db.execute(
@@ -239,6 +266,7 @@ def build_projection(db, user_id, days=180):
     rules = db.execute(
         "SELECT * FROM recurring WHERE user_id = ? AND deleted = 0", (user_id,)
     ).fetchall()
+    actual_averages = recurring_actual_averages(db, user_id)
     rules_by_id = {rule["id"]: rule for rule in rules}
     transactions = db.execute(
         """SELECT * FROM transactions
@@ -296,7 +324,7 @@ def build_projection(db, user_id, days=180):
                 {
                     "date": day_text,
                     "description": rule["description"],
-                    "amount": rule["amount"],
+                    "amount": recurring_typical_amount(rule, actual_averages),
                     "status": "forecast",
                     "type": "recurring",
                     "recurrence_id": rule["id"],
@@ -629,6 +657,16 @@ class Handler(BaseHTTPRequestHandler):
                ORDER BY active DESC, anchor_date, id""",
             (session["id"],),
         ).fetchall()
+        actual_averages = recurring_actual_averages(db, session["id"])
+        recurring_items = []
+        for row in recurring:
+            actuals = actual_averages.get(row["id"])
+            item = dict(row)
+            item["typical_amount"] = recurring_typical_amount(
+                row, actual_averages
+            )
+            item["actual_count"] = actuals["count"] if actuals else 0
+            recurring_items.append(item)
         self.send_json(
             200,
             {
@@ -640,7 +678,7 @@ class Handler(BaseHTTPRequestHandler):
                 "csrf": session["csrf_token"],
                 "threshold": settings["warning_threshold"] if settings else 1000,
                 "snapshot": dict(snapshot) if snapshot else None,
-                "recurring": [dict(row) for row in recurring],
+                "recurring": recurring_items,
             },
         )
 

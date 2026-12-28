@@ -99,7 +99,6 @@ async function openApp(authResult) {
   const me = await api("/api/me");
   state.user = me.user;
   state.csrf = me.csrf;
-  state.recurring = me.recurring;
   state.threshold = me.threshold;
   $("#auth-screen").classList.add("hidden");
   $("#app-shell").classList.remove("hidden");
@@ -117,11 +116,13 @@ async function openApp(authResult) {
   snapshotForm.elements.date.value = localDate();
   resetRecurringForm();
   $("#transaction-form").elements.date.value = localDate();
-  await refreshAll();
+  await refreshAll(me);
 }
 
-async function refreshAll() {
+async function refreshAll(account = null) {
   clearError();
+  const me = account || await api("/api/me");
+  state.recurring = me.recurring;
   renderSchedule();
   await refreshDashboard();
   if (state.view === "history") await loadHistory(true);
@@ -330,13 +331,17 @@ function renderSchedule() {
   }
   container.innerHTML = state.recurring.map((rule) => {
     const isIncome = rule.amount >= 0;
+    const typicalAmount = rule.typical_amount ?? rule.amount;
     const frequency = { weekly: "Weekly", biweekly: "Every 2 weeks", monthly: "Monthly" }[rule.frequency];
     const icon = rule.emoji || (isIncome ? "↗" : "↘");
     const amountPrefix = rule.amount_variable ? "~" : isIncome ? "+" : "−";
+    const amountTitle = rule.actual_count
+      ? `Average of ${rule.actual_count} historical actual${rule.actual_count === 1 ? "" : "s"}`
+      : rule.amount_variable ? "Typical amount" : "Scheduled amount";
     return `<div class="schedule-row ${rule.active ? "" : "inactive"}">
       <span class="activity-mark ${isIncome ? "income-mark" : "expense-mark"}">${escapeHtml(icon)}</span>
       <span class="schedule-description"><strong>${escapeHtml(rule.description)}</strong><small>${escapeHtml(frequency)}${rule.amount_variable ? " · amount varies" : ""} · starts ${escapeHtml(formatDate(rule.anchor_date))}${rule.end_date ? ` · ends ${escapeHtml(formatDate(rule.end_date))}` : ""}${rule.active ? "" : " · Paused"}</small></span>
-      <strong class="schedule-amount ${isIncome ? "positive" : "negative"}" title="${rule.amount_variable ? "Typical amount" : "Scheduled amount"}">${amountPrefix}${escapeHtml(money(Math.abs(rule.amount)))}</strong>
+      <strong class="schedule-amount ${isIncome ? "positive" : "negative"}" title="${amountTitle}">${amountPrefix}${escapeHtml(money(Math.abs(typicalAmount)))}</strong>
       <span class="recurring-actions">
         <button class="mini-action edit-rule" data-id="${rule.id}" type="button">Edit</button>
         <button class="mini-action pause-rule" data-id="${rule.id}" data-active="${rule.active ? "true" : "false"}" type="button">${rule.active ? "Pause" : "Resume"}</button>
